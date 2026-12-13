@@ -31,8 +31,7 @@ class HelloTool(AvralOperation):
         alias=LStr(en="Delayed start", ru="Отложенный запуск"),
         description=LStr(
             en="You can set a delay for the tool's run in seconds.",
-            ru="Можно отложить запуск инструмента, указав задержку в секундах.\n"
-            + "При указании значения более 600, будет использовано значение 600.",
+            ru="Можно отложить запуск инструмента, указав задержку в секундах.",
         ),
         optional=True,
     )
@@ -40,11 +39,7 @@ class HelloTool(AvralOperation):
     # Output parameters
     result: Output[StringType] = StringType(
         alias=LStr(en="", ru=""),
-        description=LStr(
-            en="",
-            ru="",
-        ),
-        length=50,
+        description=LStr(en="", ru=""),
     )
 
     def _do_work(self):
@@ -62,4 +57,47 @@ class HelloTool(AvralOperation):
             hello = "Привет"
 
         result = f"{hello}, {name_value}!"
+        self.set_output("result", result)
+
+
+class GoodbyeTool(AvralOperation):
+    avral_name = "goodbye"
+
+    avral_alias = LStr(
+        en="Goodbye, Earthlings!",
+        ru="Прощайте, земляне!",
+    )
+
+    avral_description = LStr(
+        en="Returns a farewell string.",
+        ru="Возвращает строку прощания.",
+    )
+
+    sleep: Input[IntType] = IntType(
+        alias=LStr(en="Delayed start", ru="Отложенный запуск"),
+        description=LStr(
+            en="Delay departure for a given number of seconds.",
+            ru="Отложить отбытиe на заданное количество секунд.",
+        ),
+        optional=True,
+    )
+
+    result: Output[StringType] = StringType(
+        alias=LStr(en="", ru=""),
+        description=LStr(en="", ru=""),
+    )
+
+    def _do_work(self):
+        if sleep_value := self.get_input("sleep"):
+            assert type(sleep_value) is int
+            sleep_value = min(sleep_value, 600)
+            self.logger.info("Waiting %d seconds", sleep_value)
+            time.sleep(sleep_value)
+
+        match self.get_language():
+            case "ru":
+                result = "Всего хорошего, и спасибо за рыбу! 🐬"
+            case _:
+                result = "So long, and thanks for all the fish! 🐬"
+
         self.set_output("result", result)

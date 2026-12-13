@@ -9,6 +9,7 @@ dependencies = ["avral"]
 
 [project.entry-points.avral_operations]
 hello = "avral_hello.operations:HelloTool"
+goodbye = "avral_hello.operations:GoodbyeTool"
 
 [tool.setuptools.packages.find]
 include = ["avral_hello"]
